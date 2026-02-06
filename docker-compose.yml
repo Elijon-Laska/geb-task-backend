@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  # Database per i tuoi dati (Task 1 - CRUD)
+  postgres-app:
+    image: postgres:15
+    container_name: geb-postgres
+    environment:
+      POSTGRES_DB: geb_db
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: app_password
+    ports:
+      - "5432:5432"
+
+  # Keycloak (Task 2 - Sicurezza)
+  keycloak:
+    image: quay.io/keycloak/keycloak:23.0.0
+    container_name: geb-keycloak
+    command: start-dev
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres-keycloak:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: keycloak_password
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8081:8080" # Keycloak risponderà sulla porta 8081
+    depends_on:
+      - postgres-keycloak
+
+  # Database dedicato SOLO a Keycloak (necessario per farlo funzionare)
+  postgres-keycloak:
+    image: postgres:15
+    container_name: geb-keycloak-db
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: keycloak_password
